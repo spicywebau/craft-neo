@@ -285,7 +285,20 @@ class Fields extends Component
                         $block->primaryOwnerId = $owner->id;
                     }
                     $block->setSortOrder($sortOrder);
-                    $elementsService->saveElement($block, false, true, $this->_hasSearchableBlockType($field, $block));
+                    // $owner is already being saved, so it (and its own ancestors, if any) will get its
+                    // `dateUpdated` timestamp updated on its own; no need for Craft 5.12+ to do that here as well.
+                    // see https://github.com/craftcms/cms/issues/19594
+                    $touchOwnersOnSave = property_exists($block, 'touchOwnersOnSave');
+                    if ($touchOwnersOnSave) {
+                        $block->touchOwnersOnSave = false;
+                    }
+                    try {
+                        $elementsService->saveElement($block, false, true, $this->_hasSearchableBlockType($field, $block));
+                    } finally {
+                        if ($touchOwnersOnSave) {
+                            $block->touchOwnersOnSave = true;
+                        }
+                    }
 
                     if (!$neoSettings->collapseAllBlocks) {
                         $block->cacheCollapsed();
