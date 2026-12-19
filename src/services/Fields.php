@@ -384,7 +384,13 @@ class Fields extends Component
             }
 
             if ($structureModified) {
-                $this->_saveNeoStructuresForSites($field, $owner, $blocks);
+                $newStructureId = $this->_saveNeoStructuresForSites($field, $owner, $blocks);
+
+                // The old structure was deleted, so make sure the owner's block query doesn't still reference it,
+                // otherwise it will return no blocks for the rest of the request (e.g. when the entry type is changed)
+                if ($value instanceof BlockQuery) {
+                    $value->structureId = $newStructureId;
+                }
             }
 
             if (
@@ -1181,6 +1187,7 @@ class Fields extends Component
      * @param Block[] $blocks Block IDs that should be left alone
      * @param int|null $sId the site ID; if this is null, the owner's site ID will be used
      * @param bool $saveForOtherSupportedSites
+     * @return int The ID of the new structure
      */
     private function _saveNeoStructuresForSites(
         Field $field,
@@ -1188,7 +1195,7 @@ class Fields extends Component
         $blocks,
         ?int $sId = null,
         $saveForOtherSupportedSites = true,
-    ): void {
+    ): int {
         $siteId = $sId ?? $owner->siteId;
 
         // Delete any existing block structures associated with this field/owner/site combination
@@ -1208,12 +1215,13 @@ class Fields extends Component
 
         Neo::$plugin->blocks->saveStructure($blockStructure);
         Neo::$plugin->blocks->buildStructure($blocks, $blockStructure);
+        $structureId = (int)$blockStructure->structureId;
 
         // If this is a multi-site Craft project, these blocks have other supported sites and we haven't explicitly
         // disabled saving of structures for those other sites, then save them for those other sites here, since we've
         // already built the block structure
         if (!$saveForOtherSupportedSites) {
-            return;
+            return $structureId;
         }
 
         $supported = $this->getSupportedSiteIdsExCurrent($field, $owner, $field->propagationKeyFormat);
@@ -1234,6 +1242,8 @@ class Fields extends Component
 
             Neo::$plugin->blocks->saveStructure($multiBlockStructure);
         }
+
+        return $structureId;
     }
 
     /**
