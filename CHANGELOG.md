@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 5.5.15 - 2026-12-19
 
 ### Fixed
 - Fixed a bug where saving Neo blocks on Craft 5.12+ would bump their owner's `dateUpdated` timestamp, which could cause false “This entry has been updated” notices while editing ([#1052](https://github.com/spicywebau/craft-neo/issues/1052))
