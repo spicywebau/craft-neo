@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.5.16 - 2026-12-22
+
+### Fixed
+- Fixed performance issues when deleting orphaned Neo block element owner data during garbage collection ([#1047](https://github.com/spicywebau/craft-neo/pull/1047), thanks @ocetnik)
+
 ## 5.5.15 - 2026-12-19
 
 ### Fixed
@@ -7,9 +12,6 @@
 - Fixed a bug where Neo blocks would disappear from the entry editor after changing the entry type, and could be deleted on the next autosave ([#1044](https://github.com/spicywebau/craft-neo/issues/1044))
 
 ## 5.5.14 - 2026-11-16
-
-### Changed
-- Improved the performance of deleting orphaned Neo block element owner data during garbage collection
 
 ### Fixed
 - Fixed a bug where cloning a Neo parent block with child blocks with CKEditor fields would cause duplicate CKEditor instances on the cloned blocks
