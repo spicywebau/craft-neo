@@ -9,5 +9,5 @@ system:
   live: true
   name: 'Neo Test'
   retryDuration: null
-  schemaVersion: 5.5.0.0
+  schemaVersion: 5.12.0.2
   timeZone: Australia/Melbourne
