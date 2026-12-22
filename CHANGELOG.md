@@ -8,6 +8,9 @@
 
 ## 5.5.14 - 2026-11-16
 
+### Changed
+- Improved the performance of deleting orphaned Neo block element owner data during garbage collection
+
 ### Fixed
 - Fixed a bug where cloning a Neo parent block with child blocks with CKEditor fields would cause duplicate CKEditor instances on the cloned blocks
 - Fixed an error that occurred when saving a new draft from a draft that contained a Neo field
