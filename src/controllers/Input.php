@@ -59,6 +59,7 @@ use Craft;
 use craft\base\Element;
 use craft\helpers\ArrayHelper;
 use craft\helpers\StringHelper;
+use craft\records\StructureElement;
 use craft\web\Controller;
 use craft\web\View;
 use yii\web\ForbiddenHttpException;
@@ -167,7 +168,16 @@ class Input extends Controller
                     ? Neo::$plugin->blocks->getStructure($fieldId, $ownerId, $siteId)?->getStructure()
                     : null;
 
-                if ($structure !== null) {
+                // The stored structure may not contain every block the owner has, in which case the new block can't be
+                // positioned relative to the missing one, so render it without a structure position instead
+                $referenceId = $rawBlock['prevSiblingId'] ?? $rawBlock['parentId'] ?? null;
+
+                if ($structure !== null && (
+                    $referenceId === null ||
+                    StructureElement::find()
+                        ->where(['structureId' => $structure->id, 'elementId' => (int)$referenceId])
+                        ->exists()
+                )) {
                     if (isset($rawBlock['prevSiblingId'])) {
                         $structuresService->moveAfter($structure->id, $block, (int)$rawBlock['prevSiblingId']);
                     } elseif (isset($rawBlock['parentId'])) {

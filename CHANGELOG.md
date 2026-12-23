@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed an error that could occur when duplicating or pasting Neo blocks, if the previous sibling or parent block was missing from the stored block structure ([#1053](https://github.com/spicywebau/craft-neo/issues/1053))
+
 ## 5.5.16 - 2026-12-22
 
 ### Fixed
